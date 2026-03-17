@@ -1,0 +1,37 @@
+import joblib
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.datasets import load_iris
+import os
+
+class MLModel:
+    def __init__(self):
+        self.model = None
+        self.path = "models/model.pkl"
+        self.classes = ["setosa", "versicolor", "virginica"]
+
+    def load_model(self):
+        if os.path.exists(self.path):
+            self.model = joblib.load(self.path)
+        else:
+            self.train_model()
+
+    def train_model(self):
+        data = load_iris()
+        model = RandomForestClassifier()
+        model.fit(data.data, data.target)
+        joblib.dump(model, self.path)
+        self.model = model
+
+    def predict(self, features):
+        pred = self.model.predict(features)[0]
+        prob = self.model.predict_proba(features)[0]
+
+        return {
+            "prediction": int(pred),
+            "species": self.classes[pred],
+            "probability": prob.tolist(),
+            "confidence": float(max(prob))
+        }
+
+ml_model = MLModel()
